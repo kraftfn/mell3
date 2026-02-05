@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MELLSTROY CARDS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .logo {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #ff6b00;
+            text-shadow: 0 0 20px rgba(255, 107, 0, 0.5);
+            z-index: 100;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            flex-direction: column;
+        }
+
+        .chest-container {
+            text-align: center;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .chest-image {
+            width: 300px;
+            height: 300px;
+            object-fit: contain;
+            margin-bottom: 40px;
+            filter: drop-shadow(0 10px 30px rgba(255, 107, 0, 0.3));
+            transition: transform 0.3s ease;
+        }
+
+        .chest-image:hover {
+            transform: scale(1.05);
+        }
+
+        .chest-image.opening {
+            animation: chestShake 0.5s ease-in-out;
+        }
+
+        .open-button {
+            background: linear-gradient(135deg, #ff6b00 0%, #ff8800 100%);
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            font-size: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 107, 0, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .open-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(255, 107, 0, 0.6);
+        }
+
+        .open-button:active {
+            transform: translateY(0);
+        }
+
+        .open-button:disabled {
+            background: #333;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .open-button:disabled:hover {
+            transform: none;
+        }
+
+        .timer {
+            background: rgba(255, 107, 0, 0.1);
+            border: 2px solid #ff6b00;
+            padding: 18px 40px;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            border-radius: 20px;
+            color: #ff6b00;
+            text-shadow: 0 0 20px rgba(255, 107, 0, 0.5);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Модальное окно с картой */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .card-reveal {
+            text-align: center;
+            animation: cardAppear 0.8s ease-out;
+        }
+
+        .card-image {
+            width: 320px;
+            max-width: 90vw;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(255, 107, 0, 0.6);
+            margin-bottom: 30px;
+            animation: cardFloat 3s ease-in-out infinite;
+        }
+
+        .card-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #ff6b00;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .card-rarity {
+            font-size: 18px;
+            color: #999;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .close-button {
+            background: transparent;
+            border: 2px solid #ff6b00;
+            color: #ff6b00;
+            padding: 12px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-button:hover {
+            background: #ff6b00;
+            color: white;
+        }
+
+        /* Декоративные элементы */
+        .glow-orb {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 107, 0, 0.15) 0%, transparent 70%);
+            filter: blur(60px);
+            animation: float 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .glow-orb-1 {
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .glow-orb-2 {
+            bottom: 20%;
+            right: 10%;
+            animation-delay: 3s;
+        }
+
+        /* Анимации */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes chestShake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+
+        @keyframes cardAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) rotateY(180deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotateY(0deg);
+            }
+        }
+
+        @keyframes cardFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0);
+            }
+            50% {
+                transform: translate(30px, -30px);
+            }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .logo {
+                top: 20px;
+                left: 20px;
+                font-size: 18px;
+                letter-spacing: 1px;
+            }
+
+            .chest-image {
+                width: 250px;
+                height: 250px;
+                margin-bottom: 30px;
+            }
+
+            .open-button {
+                padding: 15px 45px;
+                font-size: 18px;
+            }
+
+            .timer {
+                padding: 15px 30px;
+                font-size: 28px;
+            }
+
+            .card-image {
+                width: 280px;
+            }
+
+            .card-title {
+                font-size: 26px;
+            }
+
+            .glow-orb {
+                width: 250px;
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 16px;
+            }
+
+            .chest-image {
+                width: 200px;
+                height: 200px;
+            }
+
+            .open-button {
+                padding: 12px 35px;
+                font-size: 16px;
+            }
+
+            .timer {
+                padding: 12px 25px;
+                font-size: 24px;
+            }
+
+            .card-image {
+                width: 240px;
+            }
+
+            .card-title {
+                font-size: 22px;
+            }
+
+            .card-rarity {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="logo">MELLSTROY CARDS</div>
+
+    <div class="glow-orb glow-orb-1"></div>
+    <div class="glow-orb glow-orb-2"></div>
+
+    <div class="container">
+        <div class="chest-container">
+            <img src="images/chest.png" alt="Chest" class="chest-image" id="chestImage">
+
+            <div id="buttonContainer">
+                <button class="open-button" id="openButton">Открыть</button>
+            </div>
+
+            <div id="timerContainer" style="display: none;">
+                <div class="timer" id="timer">23:59</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно с картой -->
+    <div class="modal" id="cardModal">
+        <div class="card-reveal">
+            <img src="images/cards/card1.png" alt="Card" class="card-image" id="cardImage">
+            <div class="card-title" id="cardTitle">Карта #1</div>
+            <div class="card-rarity" id="cardRarity">Common</div>
+            <button class="close-button" id="closeModal">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        const openButton = document.getElementById('openButton');
+        const chestImage = document.getElementById('chestImage');
+        const cardModal = document.getElementById('cardModal');
+        const closeModal = document.getElementById('closeModal');
+        const timerContainer = document.getElementById('timerContainer');
+        const buttonContainer = document.getElementById('buttonContainer');
+        const timerDisplay = document.getElementById('timer');
+
+        let timerInterval;
+
+        // Проверяем, есть ли сохраненное время открытия
+        function checkTimer() {
+            const lastOpenTime = localStorage.getItem('lastOpenTime');
+
+            if (lastOpenTime) {
+                const now = new Date().getTime();
+                const timePassed = now - parseInt(lastOpenTime);
+                const twentyFourHours = 24 * 60 * 60 * 1000; // 24 часа в миллисекундах
+
+                if (timePassed < twentyFourHours) {
+                    // Еще не прошло 24 часа
+                    startTimer(twentyFourHours - timePassed);
+                    return false;
+                } else {
+                    // Прошло 24 часа, можно открывать
+                    localStorage.removeItem('lastOpenTime');
+                    return true;
+                }
+            }
+
+            return true; // Если нет сохраненного времени, можно открывать
+        }
+
+        // Запуск таймера
+        function startTimer(remainingTime) {
+            buttonContainer.style.display = 'none';
+            timerContainer.style.display = 'block';
+
+            updateTimerDisplay(remainingTime);
+
+            timerInterval = setInterval(() => {
+                remainingTime -= 1000;
+
+                if (remainingTime <= 0) {
+                    clearInterval(timerInterval);
+                    buttonContainer.style.display = 'block';
+                    timerContainer.style.display = 'none';
+                    localStorage.removeItem('lastOpenTime');
+                } else {
+                    updateTimerDisplay(remainingTime);
+                }
+            }, 1000);
+        }
+
+        // Обновление отображения таймера
+        function updateTimerDisplay(milliseconds) {
+            const hours = Math.floor(milliseconds / (1000 * 60 * 60));
+            const minutes = Math.floor((milliseconds % (1000 * 60 * 60)) / (1000 * 60));
+
+            timerDisplay.textContent =
+                String(hours).padStart(2, '0') + ':' +
+                String(minutes).padStart(2, '0');
+        }
+
+        // Открытие сундука
+        openButton.addEventListener('click', () => {
+            // Анимация сундука
+            chestImage.classList.add('opening');
+
+            setTimeout(() => {
+                chestImage.classList.remove('opening');
+
+                // Показываем модальное окно с картой
+                cardModal.classList.add('active');
+
+                // Сохраняем время открытия
+                const now = new Date().getTime();
+                localStorage.setItem('lastOpenTime', now);
+
+                // Запускаем таймер на 24 часа
+                startTimer(24 * 60 * 60 * 1000);
+            }, 500);
+        });
+
+        // Закрытие модального окна
+        closeModal.addEventListener('click', () => {
+            cardModal.classList.remove('active');
+        });
+
+        // Закрытие по клику вне карты
+        cardModal.addEventListener('click', (e) => {
+            if (e.target === cardModal) {
+                cardModal.classList.remove('active');
+            }
+        });
+
+        // Проверка при загрузке страницы
+        window.addEventListener('load', () => {
+            checkTimer();
+        });
+    </script>
+</body>
+</html>
